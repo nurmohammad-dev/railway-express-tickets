@@ -6,40 +6,13 @@ import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { authClient } from "@/lib/auth-client"
+import { BrandMark } from "@/components/brand-mark"
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/#ticket-search", label: "Find tickets" },
 ]
-
-function RailMark() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className="size-8 shrink-0"
-      fill="none"
-    >
-      <rect width="32" height="32" rx="3" fill="#f4efe4" />
-      <path
-        d="M8.5 23.5h6l5-11h6"
-        stroke="#0b4a3a"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="8.5" cy="23.5" r="2.2" fill="#0b4a3a" />
-      <circle
-        cx="25.5"
-        cy="12.5"
-        r="2.2"
-        fill="#f4efe4"
-        stroke="#0b4a3a"
-        strokeWidth="2"
-      />
-    </svg>
-  )
-}
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -47,6 +20,13 @@ export function SiteHeader() {
   const [compact, setCompact] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
+  const { data: session, isPending } = authClient.useSession()
+  const user = session?.user
+
+  async function handleSignOut() {
+    setOpen(false)
+    await authClient.signOut()
+  }
 
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 8)
@@ -90,7 +70,7 @@ export function SiteHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-[2px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-platform"
         >
-          <RailMark />
+          <BrandMark />
           <span className="flex flex-col leading-none">
             <span lang="bn" className="text-[19px] font-semibold tracking-tight">
               রেলপথ
@@ -132,18 +112,38 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
-          <Link
-            href="/sign-in"
-            className="rounded-[2px] px-3 py-2 text-[15px] font-medium text-cream/85 outline-offset-2 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-platform"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-[2px] bg-cream px-4 py-2.5 text-[14px] font-semibold text-board outline-offset-2 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-platform"
-          >
-            Create account
-          </Link>
+          {isPending ? null : user ? (
+            <>
+              <span
+                title={user.email}
+                className="max-w-[200px] truncate rounded-[2px] border border-cream/25 px-3 py-2 text-[13px] font-medium text-cream/90"
+              >
+                {user.name || user.email}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="rounded-[2px] bg-cream px-4 py-2.5 text-[14px] font-semibold text-board outline-offset-2 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="rounded-[2px] px-3 py-2 text-[15px] font-medium text-cream/85 outline-offset-2 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-[2px] bg-cream px-4 py-2.5 text-[14px] font-semibold text-board outline-offset-2 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Create account
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -181,18 +181,39 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="mt-5 flex flex-col gap-2">
-          <Link
-            href="/register"
-            className="rounded-[2px] bg-cream px-4 py-3 text-center text-[15px] font-semibold text-board outline-offset-2 focus-visible:outline-2 focus-visible:outline-platform"
-          >
-            Create account
-          </Link>
-          <Link
-            href="/sign-in"
-            className="rounded-[2px] border border-cream/30 px-4 py-3 text-center text-[15px] font-semibold text-cream outline-offset-2 focus-visible:outline-2 focus-visible:outline-platform"
-          >
-            Sign in
-          </Link>
+          {isPending ? null : user ? (
+            <>
+              <p
+                lang="en"
+                className="truncate px-1 text-[12px] text-cream/70"
+                title={user.email}
+              >
+                Signed in as {user.email}
+              </p>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="rounded-[2px] bg-cream px-4 py-3 text-center text-[15px] font-semibold text-board outline-offset-2 focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/register"
+                className="rounded-[2px] bg-cream px-4 py-3 text-center text-[15px] font-semibold text-board outline-offset-2 focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Create account
+              </Link>
+              <Link
+                href="/sign-in"
+                className="rounded-[2px] border border-cream/30 px-4 py-3 text-center text-[15px] font-semibold text-cream outline-offset-2 focus-visible:outline-2 focus-visible:outline-platform"
+              >
+                Sign in
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

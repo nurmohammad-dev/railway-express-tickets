@@ -1,7 +1,10 @@
 import app from "./app.ts";
 import { connectToMongoDB } from "./config/db.ts";
 
-console.log("Server is running on port 5000");
-app.listen(5000, () => {
-    connectToMongoDB();
+const port = Number(process.env.PORT ?? 5000);
+
+await connectToMongoDB();
+
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
 });
